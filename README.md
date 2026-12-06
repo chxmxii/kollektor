@@ -17,15 +17,6 @@ kollektor extract case-042.tar.zst ./case-042          # verify, then unpack
 kollektor replay  --kind case-042 case-042.tar.zst     # reproduce in a fresh kind cluster
 ```
 
-## How it compares
-
-| Tool | What it is | Difference from kollektor |
-|---|---|---|
-| `oc adm must-gather` | OpenShift's support-bundle tool: runs gather images in pods, copies resources/logs/diagnostics to a local directory | Closest in mechanics (helper pods on the cluster, results streamed back). must-gather is OpenShift-only and aimed at troubleshooting for support. kollektor targets any Kubernetes, and is aimed at evidence: per-file hashes, chain-of-custody footprint, secret redaction, and replay |
-| `kubectl cluster-info dump` | dumps a fixed set of core resources and pod logs | API side only, fixed resource list (no CRDs/RBAC/custom resources), no node data |
-| Tracee, Tetragon, Falco | long-running eBPF runtime security agents: continuous tracing of many event types, detection rules | kollektor is not a runtime monitor. Its eBPF part is a single exec probe that runs for a short window during collection. Use one of those for continuous detection; use kollektor to capture a snapshot after something happened |
-| UAC, Velociraptor | host forensic triage collectors | They collect from one host and know nothing about Kubernetes. kollektor collects every node through the cluster and maps processes, sockets and traces to pods |
-
 ## What gets collected
 
 | Path in archive | Content |
