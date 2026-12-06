@@ -1,15 +1,17 @@
 # kollektor
 
-kollektor is a tool to gather real-time information and data about your kubernetes cluster using ebpf!
+**Forensic evidence collection for Kubernetes.** One binary snapshots a whole
+cluster (API objects, container logs, and host-level evidence from every
+node, plus a short live eBPF trace) into a single hash-verified archive. You
+can investigate that archive offline, or replay it into another cluster to
+reproduce the setup.
 
-One binary. Point it at a cluster and it collects everything (API state,
-logs, and host-level evidence from every node, including a live eBPF trace)
-into a single compressed, hash-verified evidence archive. You can then
-investigate that archive offline, or replay it to recreate the same setup on
-another cluster.
+It is built for incident response: you suspect a cluster is compromised and
+want to capture its state *now*, in one step, with a record of what was
+collected, what could not be, and what kollektor itself changed.
 
 ```sh
-kollektor collect --context prod -o case-042.tar.zst   # collect
+kollektor collect --context prod -o case-042.tar.zst   # collect everything
 kollektor inspect case-042.tar.zst                     # verify integrity + summary
 kollektor extract case-042.tar.zst ./case-042          # verify, then unpack
 kollektor replay  --kind case-042 case-042.tar.zst     # reproduce in a fresh kind cluster
@@ -73,8 +75,7 @@ trace fails and the failure is recorded; everything else is still collected.
 other file. `inspect` and `extract` re-hash everything and fail if anything is
 missing, altered or unlisted. The archive is written with mode `0400`.
 
-> Next steps: store the archive's own SHA-256 in your case notes, and sign the
-> manifest (planned).
+> Tip: record the archive's own SHA-256 in your case notes.
 
 ## Replay
 
@@ -101,14 +102,6 @@ kollektor replay --out ./manifests case.tar.zst      # just write ordered YAML f
 
 Redacted secrets are replayed with empty values. Workloads that need them
 will start but may misbehave until you fill them in.
-
-## Roadmap
-
-- More eBPF probes: TCP connect/accept, DNS, file opens under sensitive paths,
-  privilege changes, module loads. Read argv and parent in-kernel (CO-RE) so
-  very short-lived processes are fully attributed.
-- Container runtime state (images, mounts, overlay diffs of running containers).
-- Signed manifests, `inspect` queries (timeline, RBAC "who can").
 
 ## Development
 
